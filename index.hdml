@@ -1,0 +1,390 @@
+import React, { useState } from 'react';
+
+const quizData = [
+  {
+    id: 1,
+    question: '"예수"(Ἰησοῦς)라는 이름은 히브리어 "여호수아"의 헬라어 형태입니다. 이 이름의 의미는 무엇입니까?',
+    options: [
+      { label: 'A', text: '"하나님이 우리와 함께 계시다"' },
+      { label: 'B', text: '"기름 부음 받은 자"' },
+      { label: 'C', text: '"여호와는 구원이시다"' },
+      { label: 'D', text: '"만왕의 왕"' }
+    ],
+    correct: 'C',
+    explanation: '"예수"는 히브리어 "여호수아/예슈아"의 헬라어 형태로, "여호와는 구원이시다"를 의미합니다.'
+  },
+  {
+    id: 2,
+    question: '강의에서 예수님의 신적 정체성을 확증하는 신적 능력으로 언급되지 않은 것은 무엇입니까?',
+    options: [
+      { label: 'A', text: '창조의 능력' },
+      { label: 'B', text: '죄를 사하는 능력' },
+      { label: 'C', text: '날씨를 통제하는 능력' },
+      { label: 'D', text: '예배를 받으심' }
+    ],
+    correct: 'C',
+    explanation: '강의에서 언급된 세 가지 신적 능력은 창조, 죄 사함, 예배 받으심입니다. 날씨 통제는 언급되지 않았습니다.'
+  },
+  {
+    id: 3,
+    question: '강의에 따르면, "구주"라는 칭호는 그리스도께서 우리를 위해 하신 것을 나타내고, "주"라는 칭호는 무엇을 나타냅니까?',
+    options: [
+      { label: 'A', text: '우리가 그리스도를 위해 해야 할 것' },
+      { label: 'B', text: '예수님이 아버지와 동등하심' },
+      { label: 'C', text: '예수님의 창조 역할' },
+      { label: 'D', text: '예수님의 재림' }
+    ],
+    correct: 'A',
+    explanation: '구주 = 그리스도께서 우리를 위해 하신 것 / 주 = 우리가 그리스도를 위해 해야 할 것. 이것이 핵심 구별입니다.'
+  },
+  {
+    id: 4,
+    question: '디모데전서 2:5에서 바울은 이렇게 씁니다: "하나님은 한 분이시요 또 하나님과 사람 사이에 ______도 한 분이시니 곧 사람이신 그리스도 예수라"',
+    options: [
+      { label: 'A', text: '선지자' },
+      { label: 'B', text: '대제사장' },
+      { label: 'C', text: '중보자' },
+      { label: 'D', text: '왕' }
+    ],
+    correct: 'C',
+    explanation: '디모데전서 2:5은 예수님을 하나님과 사람 사이의 유일한 "중보자"로 선포합니다.'
+  },
+  {
+    id: 5,
+    question: '히브리서는 예수님의 대제사장직이 아론의 반차가 아닌 "멜기세덱의 반차"를 따른다고 설명합니다. 이것이 중요한 이유는 무엇입니까?',
+    options: [
+      { label: 'A', text: '멜기세덱이 레위 지파 출신이었기 때문에' },
+      { label: 'B', text: '멜기세덱이 왕이자 제사장이었으므로, 왕의 지파인 유다 출신 예수님이 제사장으로 섬기실 수 있기 때문에' },
+      { label: 'C', text: '아론의 제사장직이 영원했기 때문에' },
+      { label: 'D', text: '멜기세덱이 짐승 제사를 드렸기 때문에' }
+    ],
+    correct: 'B',
+    explanation: '멜기세덱은 창세기 14장에서 살렘 왕이자 지극히 높으신 하나님의 제사장이었습니다. 이로써 유다 지파(왕의 지파) 출신 예수님이 제사장으로 섬기실 수 있습니다.'
+  },
+  {
+    id: 6,
+    question: '요한복음 18:36에서 예수님은 "내 나라는 이 세상에 속한 것이 아니라"고 말씀하셨습니다. 이 말씀의 의미는 무엇입니까?',
+    options: [
+      { label: 'A', text: '예수님의 나라는 오직 영적이며 지상 생활과 관계없다' },
+      { label: 'B', text: '예수님의 나라는 상상 속의 것이다' },
+      { label: 'C', text: '예수님의 나라는 세상 나라와 다른 원리로 운영된다 (힘이 아닌 섬김)' },
+      { label: 'D', text: '예수님은 결코 땅에서 통치하지 않으실 것이다' }
+    ],
+    correct: 'C',
+    explanation: '"이 세상에 속한 것이 아니다"는 예수님의 나라가 다른 권력 원리로 운영됨을 의미합니다—힘이 아닌 사랑, 지배가 아닌 섬김.'
+  },
+  {
+    id: 7,
+    question: '강의는 예수님의 정체성이 "무엇"인가뿐 아니라 "어디"에 계신가로 드러난다고 강조했습니다. 이 공간적 이해는 어떤 성경 구절과 연결됩니까?',
+    options: [
+      { label: 'A', text: '출애굽기 20:1-3 — "나는 너를 애굽 땅에서 인도하여 낸 네 하나님 여호와니라"' },
+      { label: 'B', text: '창세기 3:9 — 하나님이 아담에게 "네가 어디 있느냐?" 물으심' },
+      { label: 'C', text: '시편 23:1 — "여호와는 나의 목자시니"' },
+      { label: 'D', text: '이사야 6:3 — "거룩하다 거룩하다 거룩하다 만군의 여호와여"' }
+    ],
+    correct: 'B',
+    explanation: '창세기 3:9에서 하나님은 "무엇"이 아닌 "어디" 질문을 하십니다. 이것이 공간적-관계적 정체성 이해의 핵심 본문입니다.'
+  }
+];
+
+export default function QuizApp() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [showResults, setShowResults] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  const handleSelect = (questionId, answer) => {
+    setSelectedAnswers(prev => ({
+      ...prev,
+      [questionId]: answer
+    }));
+    setShowExplanation(false);
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < quizData.length - 1) {
+      setCurrentQuestion(prev => prev + 1);
+      setShowExplanation(false);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(prev => prev - 1);
+      setShowExplanation(false);
+    }
+  };
+
+  const handleSubmit = () => {
+    setShowResults(true);
+  };
+
+  const handleReset = () => {
+    setCurrentQuestion(0);
+    setSelectedAnswers({});
+    setShowResults(false);
+    setShowExplanation(false);
+  };
+
+  const calculateScore = () => {
+    let correct = 0;
+    quizData.forEach(q => {
+      if (selectedAnswers[q.id] === q.correct) {
+        correct++;
+      }
+    });
+    return correct;
+  };
+
+  const getScoreMessage = (score) => {
+    if (score === 7) return { text: '우수 (Excellent)', color: 'text-green-600', desc: '핵심 개념을 완전히 이해했습니다!' };
+    if (score >= 5) return { text: '양호 (Good)', color: 'text-blue-600', desc: '대체로 잘 이해했으나 일부 복습이 필요합니다.' };
+    if (score >= 3) return { text: '보통 (Fair)', color: 'text-yellow-600', desc: '오답 영역 집중 복습을 권장합니다.' };
+    return { text: '미흡 (Needs Review)', color: 'text-red-600', desc: '강의 노트를 다시 검토해 주세요.' };
+  };
+
+  const question = quizData[currentQuestion];
+  const isAnswered = selectedAnswers[question.id] !== undefined;
+  const isCorrect = selectedAnswers[question.id] === question.correct;
+  const allAnswered = Object.keys(selectedAnswers).length === quizData.length;
+
+  if (showResults) {
+    const score = calculateScore();
+    const scoreInfo = getScoreMessage(score);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <h1 className="text-2xl font-bold text-center text-indigo-900 mb-2">퀴즈 결과</h1>
+            <p className="text-center text-gray-500 mb-6">예수, 그리스도: 인격과 사역</p>
+            
+            <div className="text-center mb-6">
+              <div className="text-6xl font-bold text-indigo-600 mb-2">{score}/7</div>
+              <div className={`text-xl font-semibold ${scoreInfo.color}`}>{scoreInfo.text}</div>
+              <p className="text-gray-600 mt-2">{scoreInfo.desc}</p>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-4 mb-6">
+              <h3 className="font-semibold text-gray-700 mb-3">문항별 결과</h3>
+              <div className="grid grid-cols-7 gap-2">
+                {quizData.map((q, idx) => {
+                  const isCorrect = selectedAnswers[q.id] === q.correct;
+                  return (
+                    <div
+                      key={q.id}
+                      className={`w-full aspect-square rounded-lg flex items-center justify-center font-bold text-white ${
+                        isCorrect ? 'bg-green-500' : 'bg-red-500'
+                      }`}
+                    >
+                      {idx + 1}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <h3 className="font-semibold text-gray-700">오답 해설</h3>
+              {quizData.map((q, idx) => {
+                const userAnswer = selectedAnswers[q.id];
+                const isCorrect = userAnswer === q.correct;
+                if (isCorrect) return null;
+                
+                return (
+                  <div key={q.id} className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div className="font-semibold text-red-800 mb-1">문항 {idx + 1}</div>
+                    <p className="text-sm text-gray-700 mb-2">{q.question.substring(0, 60)}...</p>
+                    <p className="text-sm">
+                      <span className="text-red-600">오답: {userAnswer}</span>
+                      {' → '}
+                      <span className="text-green-600 font-semibold">정답: {q.correct}</span>
+                    </p>
+                    <p className="text-sm text-gray-600 mt-2 italic">{q.explanation}</p>
+                  </div>
+                );
+              })}
+              {score === 7 && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                  <span className="text-green-700 font-semibold">🎉 모든 문항을 맞혔습니다!</span>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={handleReset}
+              className="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors"
+            >
+              다시 풀기
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white p-4">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-2xl shadow-xl p-6 mb-4">
+          <h1 className="text-xl font-bold text-center text-indigo-900 mb-1">퀴즈: 예수, 그리스도</h1>
+          <p className="text-center text-gray-500 text-sm">7문항 객관식 | 기독론 종합</p>
+        </div>
+
+        {/* Progress */}
+        <div className="bg-white rounded-xl shadow-lg p-4 mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm font-medium text-gray-600">진행률</span>
+            <span className="text-sm font-medium text-indigo-600">
+              {Object.keys(selectedAnswers).length} / 7 완료
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${(Object.keys(selectedAnswers).length / 7) * 100}%` }}
+            />
+          </div>
+          <div className="flex justify-center gap-1 mt-3">
+            {quizData.map((q, idx) => (
+              <button
+                key={q.id}
+                onClick={() => { setCurrentQuestion(idx); setShowExplanation(false); }}
+                className={`w-8 h-8 rounded-full text-sm font-medium transition-all ${
+                  currentQuestion === idx
+                    ? 'bg-indigo-600 text-white'
+                    : selectedAnswers[q.id]
+                    ? 'bg-indigo-100 text-indigo-700'
+                    : 'bg-gray-100 text-gray-500'
+                }`}
+              >
+                {idx + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Question Card */}
+        <div className="bg-white rounded-2xl shadow-xl p-6 mb-4">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-semibold">
+              문항 {currentQuestion + 1}
+            </span>
+          </div>
+
+          <h2 className="text-lg font-medium text-gray-800 mb-6 leading-relaxed">
+            {question.question}
+          </h2>
+
+          <div className="space-y-3">
+            {question.options.map((option) => {
+              const isSelected = selectedAnswers[question.id] === option.label;
+              const showCorrect = showExplanation && option.label === question.correct;
+              const showWrong = showExplanation && isSelected && option.label !== question.correct;
+
+              return (
+                <button
+                  key={option.label}
+                  onClick={() => handleSelect(question.id, option.label)}
+                  className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
+                    showCorrect
+                      ? 'border-green-500 bg-green-50'
+                      : showWrong
+                      ? 'border-red-500 bg-red-50'
+                      : isSelected
+                      ? 'border-indigo-500 bg-indigo-50'
+                      : 'border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm flex-shrink-0 ${
+                        showCorrect
+                          ? 'bg-green-500 text-white'
+                          : showWrong
+                          ? 'bg-red-500 text-white'
+                          : isSelected
+                          ? 'bg-indigo-500 text-white'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {option.label}
+                    </span>
+                    <span className={`${isSelected ? 'text-gray-800' : 'text-gray-700'}`}>
+                      {option.text}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Explanation */}
+          {showExplanation && (
+            <div className={`mt-4 p-4 rounded-xl ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-amber-50 border border-amber-200'}`}>
+              <div className="flex items-center gap-2 mb-2">
+                <span className={`font-semibold ${isCorrect ? 'text-green-700' : 'text-amber-700'}`}>
+                  {isCorrect ? '✓ 정답입니다!' : '✗ 오답입니다'}
+                </span>
+              </div>
+              <p className="text-gray-700 text-sm">{question.explanation}</p>
+            </div>
+          )}
+
+          {/* Check Answer Button */}
+          {isAnswered && !showExplanation && (
+            <button
+              onClick={() => setShowExplanation(true)}
+              className="mt-4 w-full py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+            >
+              정답 확인
+            </button>
+          )}
+        </div>
+
+        {/* Navigation */}
+        <div className="flex gap-3">
+          <button
+            onClick={handlePrev}
+            disabled={currentQuestion === 0}
+            className={`flex-1 py-3 rounded-xl font-semibold transition-colors ${
+              currentQuestion === 0
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                : 'bg-white text-indigo-600 border-2 border-indigo-600 hover:bg-indigo-50'
+            }`}
+          >
+            ← 이전
+          </button>
+
+          {currentQuestion === quizData.length - 1 ? (
+            <button
+              onClick={handleSubmit}
+              disabled={!allAnswered}
+              className={`flex-1 py-3 rounded-xl font-semibold transition-colors ${
+                allAnswered
+                  ? 'bg-green-600 text-white hover:bg-green-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
+            >
+              제출하기 ✓
+            </button>
+          ) : (
+            <button
+              onClick={handleNext}
+              className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors"
+            >
+              다음 →
+            </button>
+          )}
+        </div>
+
+        {!allAnswered && (
+          <p className="text-center text-gray-500 text-sm mt-4">
+            모든 문항에 답해야 제출할 수 있습니다 ({Object.keys(selectedAnswers).length}/7)
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
